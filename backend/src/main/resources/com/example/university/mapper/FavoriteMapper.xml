@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.university.mapper.FavoriteMapper">
+
+    <resultMap id="FavoriteResultMap" type="com.example.university.entity.Favorite">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="newsId" column="news_id"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+    
+    <!-- 复用 NewsMapper 的 ResultMap，但由于是跨 XML，需要完全限定名或重新定义 -->
+    <!-- 为了简单起见，这里重新定义 News 的基本映射，或者只映射需要的字段 -->
+    <resultMap id="FavoriteNewsResultMap" type="com.example.university.entity.News">
+        <id property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="authorId" column="author_id"/>
+        <result property="viewCount" column="view_count"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+        <result property="authorName" column="authorName"/>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO favorites (user_id, news_id, created_at)
+        VALUES (#{userId}, #{newsId}, NOW())
+    </insert>
+    
+    <delete id="deleteByUserIdAndNewsId">
+        DELETE FROM favorites WHERE user_id = #{userId} AND news_id = #{newsId}
+    </delete>
+    
+    <select id="findByUserIdAndNewsId" resultMap="FavoriteResultMap">
+        SELECT * FROM favorites WHERE user_id = #{userId} AND news_id = #{newsId}
+    </select>
+    
+    <select id="findFavoritesByUserId" resultMap="FavoriteNewsResultMap">
+        SELECT n.id, n.title, n.content, n.author_id, n.view_count, n.created_at, n.updated_at, u.username as authorName
+        FROM news n
+        JOIN favorites f ON n.id = f.news_id
+        LEFT JOIN users u ON n.author_id = u.id
+        WHERE f.user_id = #{userId}
+        ORDER BY f.created_at DESC
+    </select>
+</mapper>

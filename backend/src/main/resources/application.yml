@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: university-platform
+  datasource:
+    url: jdbc:mysql://db:3306/university_platform?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  mybatis:
+    type-aliases-package: com.example.university.entity
+    configuration:
+      map-underscore-to-camel-case: true
+
+server:
+  port: 8080
